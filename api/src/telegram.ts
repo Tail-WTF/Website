@@ -2,7 +2,7 @@ import { Bot } from "grammy";
 import type {
   InlineKeyboardMarkup,
   MessageEntity,
-  UserFromGetMe,
+  BotFullInfo,
 } from "grammy/types";
 import { find as linkify } from "linkifyjs";
 import { actorId } from "./actor";
@@ -29,7 +29,7 @@ const NOT_YOURS = "Only the requester can use this button.";
 
 const COMMAND_PREFIX = /^\/sanitize(@\w+)?\s*/;
 
-let botInfo: UserFromGetMe | undefined;
+let botInfo: BotFullInfo | undefined;
 
 async function gateForUser(env: Env, userId: number): Promise<OutboundGate> {
   return outboundGateFor(env, await actorId(env, "tg", userId));

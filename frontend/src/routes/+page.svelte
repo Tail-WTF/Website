@@ -174,8 +174,10 @@
           href="https://www.cloudflare.com/privacypolicy/"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-cyan-600 hover:underline">Cloudflare's Privacy Policy</a
-        >.
+          class="text-cyan-600 hover:underline"
+        >
+          Cloudflare's Privacy Policy
+        </a>.
       </p>
     </div>
   </Layout>
