@@ -32,6 +32,27 @@ afterEach(() => {
 });
 
 describe("verification budget", () => {
+  it.each(["/o/note", "/o/shared?ref=share"])(
+    "stops fetching at the first matching redirect from %s",
+    async (path) => {
+      const note = "https://www.xiaohongshu.com/discovery/item/abc123";
+      const request = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(null, { status: 302, headers: { location: "/next" } }),
+        )
+        .mockResolvedValueOnce(Response.redirect(note + "?share_id=test"));
+      vi.stubGlobal("fetch", request);
+
+      const response = await verify("https://short.example" + path, "198.51.100.67");
+      const body = await response.text();
+      expect(body).toContain('"method":"rule"');
+      expect(body).toContain(`"sanitized":"${note}"`);
+      expect(request).toHaveBeenCalledTimes(2);
+      expect(request.mock.calls[1][0]).toBe("https://short.example/next");
+    },
+  );
+
   it("remembers a failed path and refuses other param combos without refetching", async () => {
     pages.set("https://pathcache.example/p?a=1", shell("Original"));
     pages.set("https://pathcache.example/", shell("Home"));

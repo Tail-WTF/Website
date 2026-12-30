@@ -1,4 +1,5 @@
 import { browserMetadataSource } from "./browser";
+import { rules } from "./rules";
 import {
   cachedVerdict,
   rememberVerdict,
@@ -59,10 +60,11 @@ export async function deepClean(
     await events.onProbe?.(via, probe);
   };
 
-  let verdict = await verifyByMetadata(url, reporterVia("fetch"));
+  let verdict = await verifyByMetadata(url, reporterVia("fetch"), { rules });
 
   if (
     env.BROWSER_VERIFY === "on" &&
+    url.searchParams.size > 0 &&
     shouldEscalateToBrowser(verdict, blindControl, probesStarted) &&
     (await gate())
   ) {

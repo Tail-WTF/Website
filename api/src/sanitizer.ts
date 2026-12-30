@@ -9,7 +9,7 @@ import type {
   Verifier,
 } from "./types";
 
-const MAX_REDIRECT_HOPS = 5;
+export const MAX_REDIRECT_HOPS = 5;
 const REQUEST_TIMEOUT_MS = 5_000;
 
 // Inline queries fire on every keystroke, so the same short link arrives many
@@ -116,14 +116,8 @@ export async function sanitizeURL(
     }
   }
 
-  const match = findSanitizeRule(rules, url);
-  if (match) {
-    return {
-      original: originalURL,
-      sanitized: applyRule(url, match),
-      method: "rule",
-    };
-  }
+  const sanitized = sanitizeByRule(url, rules);
+  if (sanitized) return { original: originalURL, sanitized, method: "rule" };
 
   if (verifier) {
     const verified = await verifier(url);
@@ -135,6 +129,11 @@ export async function sanitizeURL(
     sanitized: url.toString(),
     method: expanded ? "expanded" : "none",
   };
+}
+
+export function sanitizeByRule(url: URL, rules: RuleSet): string | null {
+  const match = findSanitizeRule(rules, url);
+  return match ? applyRule(url, match) : null;
 }
 
 function needsExpansion(rules: RuleSet, url: URL): boolean {

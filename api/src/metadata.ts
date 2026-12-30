@@ -1,5 +1,6 @@
 import { ExpiringMap, hashKey } from "./memo";
-import type { SanitizeMethod } from "./types";
+import { MAX_REDIRECT_HOPS, sanitizeByRule } from "./sanitizer";
+import type { RuleSet, SanitizeMethod } from "./types";
 
 export interface PageMetadata {
   title: string | null;
@@ -20,6 +21,38 @@ const MAX_PROBE_FETCHES = 12;
 const REQUEST_TIMEOUT_MS = 5_000;
 const SESSION_TIMEOUT_MS = 45_000;
 
+async function fetchOriginal(
+  url: URL,
+  rules: RuleSet,
+): Promise<Response | string | null> {
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  try {
+    for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+        return null;
+      }
+      const sanitized = sanitizeByRule(url, rules);
+      if (sanitized) return sanitized;
+      if (hop === MAX_REDIRECT_HOPS) return null;
+
+      const response = await fetch(url.toString(), {
+        headers: FETCH_HEADERS,
+        redirect: "manual",
+        signal,
+      });
+      const location = response.headers.get("location");
+      if (!location || ![301, 302, 303, 307, 308].includes(response.status)) {
+        return response;
+      }
+      await response.body?.cancel();
+      url = new URL(location, url);
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export async function fetchPageMetadata(
   url: string,
 ): Promise<PageMetadata | null> {
@@ -34,6 +67,10 @@ export async function fetchPageMetadata(
     return null;
   }
 
+  return readMetadata(response);
+}
+
+async function readMetadata(response: Response): Promise<PageMetadata> {
   let title = "";
   let ogTitle: string | null = null;
   let ogDescription: string | null = null;
@@ -123,6 +160,7 @@ export type ProbeReporter = (probe: VerifyProbe) => void | Promise<void>;
 export type MetadataSource = (url: string) => Promise<PageMetadata | null>;
 
 export interface VerifyOptions {
+  rules?: RuleSet;
   source?: MetadataSource;
   maxProbes?: number;
   sessionTimeoutMs?: number;
@@ -167,9 +205,20 @@ export async function verifyByMetadata(
   const sessionTimeoutMs = options.sessionTimeoutMs ?? SESSION_TIMEOUT_MS;
 
   const paramNames = [...new Set(url.searchParams.keys())];
-  if (paramNames.length === 0) return null;
-
-  const originalMeta = await source(url.toString());
+  let originalMeta: PageMetadata | null;
+  if (options.rules) {
+    const result = await fetchOriginal(url, options.rules);
+    if (typeof result === "string") return { sanitized: result, method: "rule" };
+    if (!result) return null;
+    if (!paramNames.length) {
+      await result.body?.cancel();
+      return null;
+    }
+    originalMeta = await readMetadata(result);
+  } else {
+    if (!paramNames.length) return null;
+    originalMeta = await source(url.toString());
+  }
   const original = fingerprintOf(originalMeta);
   if (original === null || originalMeta === null) return null;
 
