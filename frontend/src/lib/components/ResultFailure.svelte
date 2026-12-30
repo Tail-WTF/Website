@@ -332,6 +332,8 @@ ${domain}:
       <div class="mt-6">
         <ResultLink value={view.sanitized} href={view.sanitized} />
       </div>
+    {/if}
+    {#if view.name === "promoted" && view.method !== "rule"}
       <p class="mt-2 max-w-prose text-sm text-pretty text-gray-400">
         The page looked identical without the removed parameters. This check is
         heuristic — confirm the link works before sharing.

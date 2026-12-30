@@ -354,6 +354,10 @@ export async function telegramBot(env: Env): Promise<Bot> {
             verdict.sanitized +
             bodyText.slice(chosen.offset + chosen.length);
 
+      if (verdict.method === "rule") {
+        await editText(finalText);
+        return;
+      }
       await editText(finalText, {
         inline_keyboard: [
           [

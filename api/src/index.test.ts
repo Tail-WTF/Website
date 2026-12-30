@@ -959,6 +959,22 @@ describe("bot endpoints", () => {
     expect(JSON.stringify(rows)).not.toContain("v:1:8");
   });
 
+  it("returns a rule match without requesting a duplicate rule", async () => {
+    const url = "https://short.example/note";
+    pages.set(`GET ${url}`, KNOWN_URL);
+    await callbackPost("v:0:8", NOT_SANITIZED_ONE, [
+      {
+        type: "text_link",
+        offset: NOT_SANITIZED_ONE.indexOf("Your link"),
+        length: "Your link".length,
+        url,
+      },
+    ]);
+    const edit = botApi("editMessageText").at(-1);
+    expect(edit?.payload.text).toBe(KNOWN_CLEAN);
+    expect(edit?.payload.reply_markup).toBeUndefined();
+  });
+
   it("reports failure instead of stalling when verification errors", async () => {
     const html = `<html><head><meta property="og:title" content="P"></head><body></body></html>`;
     const distinct = `<html><head><meta property="og:title" content="Home"></head><body></body></html>`;
