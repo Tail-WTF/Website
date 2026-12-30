@@ -19,7 +19,7 @@
   "dependencies": {
     "@cloudflare/puppeteer": "^2.0.1",
     "grammy": "^1.48.0",
-    "hono": "^4.13.23",
+    "hono": "^4.13.26",
     "ipaddr.js": "^2.5.0",
     "js-yaml": "^5.5.0",
     "linkifyjs": "^4.4.0"
