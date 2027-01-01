@@ -17,19 +17,19 @@
     "check": "pnpm run pretest && tsc --noEmit"
   },
   "dependencies": {
-    "@cloudflare/puppeteer": "^2.0.1",
-    "grammy": "^1.48.0",
-    "hono": "^4.13.23",
+    "@cloudflare/puppeteer": "^3.0.0",
+    "grammy": "^1.48.1",
+    "hono": "^5.0.6",
     "ipaddr.js": "^2.5.0",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.6.2",
     "linkifyjs": "^4.4.0"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.10.0",
+    "@cloudflare/vitest-plugin": "^1.13.2",
     "@types/js-yaml": "^4.0.5",
-    "@types/node": "26.6.11",
-    "typescript": "7.0.2",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.177.0"
   }
 }
